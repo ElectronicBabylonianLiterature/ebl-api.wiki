@@ -1,25 +1,29 @@
-eBL-ATF is based on [Oracc-ATF](http://oracc.museum.upenn.edu/doc/help/editinginatf/index.html) but is not fully compatible with other ATF flavours. eBL-ATF uses UTF-8 encoding.
+eBL-ATF is based on [Oracc-ATF](http://oracc.museum.upenn.edu/doc/help/editinginatf/index.html) but is not fully compatible with other ATF flavours. eBL-ATF uses UTF-8 encoding. The grammar definitions below use [EBNF](https://en.wikipedia.org/wiki/Extended_Backus–Naur_form). eBL-ATF can be empty or consist of lines separated by a newline character.
+
+```ebnf
+ebl-atf = [ line, { '\n', line } ];
+
+decimal-digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
+```
 
 ## Lines
 
-| Line Type    | Definition |
-| -------------|------------|
-| Empty line   | A line without any characters |
-| Control line | Any line starting with `=:`, `$`, `@`, `&`, or `#`. |
-| Text line    | A line starting with a line number (non-spaces followed by a dot) and space followed by text. |
+A line can be either *empty*, *control* or *text line*. Text lines contain transliterated text. Other lines do not currently have special semantics.  Continuation lines (starting with space) are not supported. 
 
 ```ebnf
-ebl-atf = line, { '\n', line };
-
-line = empty-line | control-line | text-line;
+line = empty-line
+     | control-line
+     | text-line;
 
 empty-line = '';
 
-control-line = '=:' | '$' | '@' | '&' | '#', { ? any UTF-8 character ? };
+control-line = '=:' | '$' | '@' | '&' | '#', { any-character };
 
-text-line = line-number, ' ', ? text ? ;
+text-line = line-number, ' ', text;
 line-number = not-space, { not-space }, '.';
-not-space = ? any UTF-8 character ? - ' ';
+not-space = any-character - ' ';
+
+any-character = ? any UTF-8 character ?
 ```
 
 See: [ATF Structure Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/structuretutorial/index.html)
@@ -44,6 +48,67 @@ Text is a series of tokens separated by a word separator (space). The separator 
 | Perhaps Broken Away | `(` or `)` | No | No | |
 | Unknown Number of Signs | `...` | No | No | |
 | Line Continuation | `→` | No | No | Must be at the end of the line. Will be replaced by a $-line in the future.
+
+```ebnf
+text = [ token, { word-separator, token } ], [ line-continuation ];
+
+token = tabulation
+      | column
+      | divider
+      | commentary-protocol
+      | document-oriented-gloss
+      | shift
+      | erasure
+      | word
+      | ( [ unknown-number-of-signs | close-broken-away | close-perhaps-broken-away ], lone-determinative ), 
+      | omission
+      | broken-away
+      | perhaps-broken-away
+      | unknown-number-of-signs;
+
+tabulation = '($___$)';
+
+column = '&', { decimal-digit };
+
+divider = [ iniline-broken-away ],
+          ( '|' | ":'" | ':"' | ':.' | '::' | ':?' | ':' | ';' | '/' ),
+          modifier,
+          flag,
+          [ iniline-broken-away ];
+
+commentary-protocol = '!qt' | '!bs' | '!cm' | '!zz';
+
+document-oriented-gloss = '{(' | ')}';
+
+shift = '%', ? A-Za-z ?, { ? A-Za-z ? };
+
+erasure = '°', [ erasure-part ] '\', [ erasure-part ], '°';
+erasure-part = ( divider | word | lone-determinative ), { word-separator, ( divider | word | lone-determinative ) };
+
+omission = open-omission | close-omission;
+open-omission = '<<' | '<(' | '<';
+close-omission = '>>' | ')>' | '>';
+
+broken-away = open-broken-away-open | close-broken-away;
+open-broken-away = '[';
+close-broken-away = ']';
+
+perhaps-broken-away = open-perhaps-broken-away | close-perhaps-broken-away;
+open-perhaps-broken-away = '(';
+open-perhaps-broken-away = ')';
+
+inline-broken-away = open-inline-broken-away | close-inline-broken-away;
+open-inline-broken-away = '[('
+                        | '['
+                        | ? Not { ?, '(', ? not . ?;
+close-inline-broken-away = ? not . ?, ')]' 
+                         | ')', ? Not } ?
+                         | ')';
+
+unknown-number-of-signs = '...';
+
+word-separator = ' ';
+```
 
 See: [ATF Inline Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/inlinetutorial/index.html) and [ATF Quick Reference](http://oracc.museum.upenn.edu/doc/help/editinginatf/quickreference/index.html)
 
@@ -78,43 +143,41 @@ Any other shifts are considered valid and have language *Unknown*. Akkadian and 
 
 A word can be lemmatizable or alignable depending on the context. A word is considered partial if starts or end ends with `-`, `.`, or `+`. A *lone determinative* is a special case of a partial word.
 
-Word and lone determinative grammar in [EBNF](https://en.wikipedia.org/wiki/Extended_Backus–Naur_form):
-
 ```ebnf
 lone-determinative = [ omission ],
-                     determinative-open,
+                     open-determinative,
                      [ broken-away-open ],
                      variant, { { joiner }, variant }
                      [ broken-away-close ],
-                     determinatice-close,
+                     close-determinative,
                      [ omission ];
 
-word = [ joiner, { joiner }, open-broken-away ],
+word = [ joiner, { joiner }, open-iniline-broken-away ],
        [ open-omission ],
-       ( erasure, { part-joiner, erasure | parts } | parts )
+       ( inline-erasure, { part-joiner, inline-erasure | parts } | parts )
        [ close-omission ],
-       [ close-broken_away, joiner, { joiner } ];
+       [ close-inline-broken-away, joiner, { joiner } ];
+ 
+inline-erasure = '°', [ parts ], '\', [ parts ], '°';
 
-erasure = '°', [ parts ], '\', [ parts ], '°';
-
-parts = ( variant,  { part-joiner, determinative | variant } ) |
-        ( determinative, part-joiner, determinative | variant, { part-joiner, determinative | variant} );
+parts = variant,  { part-joiner, ( determinative | variant ) }
+      | determinative, part-joiner, ( determinative | variant ), { part-joiner,  ( determinative | variant )};
 
 determinative = [ omission ],
-                determinative-open,
-                [ broken-away-open ],
+                open-determinative,
+                [ open-broken-away ],
                 variant,  { part-joiner, variant },
-                [ broken-away-close ],
-                determinatice-close,
+                [ close-broken-away ],
+                close-determinative-close
                 [ omission ];
-determinative-open = '{+' | '{';
-determinatice-close = '}';
+open-determinative = '{+' | '{';
+close-determinative = '}';
 
-part-joiner = [ open-broken-away ],
+part-joiner = [ open-iniline-broken-away ],
               [ open-omission ],
               { joiner },
               [ close-omission ],
-              [ close-broken_away ];
+              [ close-iniline-broken-away ];
 
 joiner = linguistic-gloss | '-' | '+' | '.';
 linguistic-gloss = '{{' | '}}';
@@ -124,7 +187,7 @@ variant-part = unknown | value-with-sign | value | compound-grapheme | grapheme 
 
 value-with-sign = value, [ '!' ], '(', compound-grapheme, ')';
 
-value = value-character, { [ broken-away ], value-character }, [ sub-index ], modifier, flag;
+value = value-character, { [ iniline-broken-away ], value-character }, [ sub-index ], modifier, flag;
 value-character = 'a' | 'ā' | 'â' | 'b' | 'd' | 'e' | 'ē' | 'ê' | 'g' | 'h' | 'i' | 'ī' | 'î' | 'y' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r' | 's' | 'ṣ' | 'š' | 't' | 'ṭ' | 'u' | 'ū' | 'û' | 'w' | 'z' | 'ḫ' | decimal-digit;
 sub-index = sub-index-character, { sub-index-character };
 
@@ -135,7 +198,7 @@ compound-part = grapheme, { variant-separator, grapheme };
 compound-operator = '.' | '×' | '%' | '&' | '+' | '(' | ')';
 
 grapheme = [ '$' ], grapheme-character, 
-           { [ broken-away ], grapheme-character },
+           { [ iniline-broken-away ], grapheme-character },
            modifier,
            flag;
 grapheme-character = ? A-Za-z ? 
@@ -144,12 +207,6 @@ grapheme-character = ? A-Za-z ?
                    | decimal-digit
                    | sub-index-character - 'ₓ';
 
-divider = [ broken-away ],
-          '|' | ":'" | ':"' | ':.' | '::' | ':?' | ':' | ';' | '/',
-          modifier,
-          flag,
-          [ broken-away ];
-
 unknown = 'X' | 'x', flag;
 
 variant-separator = '/';
@@ -157,16 +214,7 @@ variant-separator = '/';
 flag = { '!' | '?' | '*' | '#' };
 modifier = { '@', 'c' | 'f' | 'g' | 's' | 't' | 'n' | 'z'  | 'k' | 'r' | 'h' | 'v' | ( decimal-digit, { decimal-digit } ) };
 
-omission = open-omission | close-omission;
-open-omission = '<<' | '<(' | '<';
-close-omission = '>>' | ')>' | '>';
-
-broken-away = open-broken-away | close-broken-away;
-open-broken-away = '[(' | ? Not { ?, '(' | '[';
-close-broken-away = ')]' | ')', ? Not } ? | ')';
-
 sub-index-character = '₀' | '₁' | '₂' | '₃' | '₄' | '₅' | '₆' | '₇' | '₈' | '₉' | 'ₓ';
-decimal-digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
 ```
 
 ## Validation
