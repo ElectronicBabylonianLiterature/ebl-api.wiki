@@ -12,9 +12,30 @@ See: [ATF Structure Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginat
 
 ## Text
 
-Text is a series of tokens separated by spaces.
+Text is a series of tokens separated by a word separator (space). The separator can sometimes be omitted.
+
+| Token Type   | Definition | Lemmatizable | Alignable | Notes |
+| -------------|------------|--------------|-----------|-------|
+| Tabulation   | `($___$)` | No | No | |
+| Column       | `&` or `&` followed by numbers | No | No | |
+| Divider      | `\|`, `:'`, `:"`, `:.`, `::`, `:?`, `:`, `;`, or `/` | No | No | Must be followed by the separator or end of the line. |
+| Commentary Protocol | `!qt`, `!bs`, `!cm`, or `!zz` | No | No | |
+| Document Oriented Gloss | `{(` or `)}` | No | No | |
+| Shift | `%` followed by one or more word characters | No | No | See Shifts below for a list of supported codes. |
+| Erasure | `°` + erased words + `\` +  words written over erasure+ `°` | Special | Special | Must be followed by a separator or end of line. Erasure markers and erased words are not lemmatizable or alignable, but words written over erasure can be. |
+| Word | Readings or graphemes separated by joiner. | Maybe | Maybe | See Word below for full definition. |
+| Lone Determinative | A word consisting only a determinative part. | No | No | |
+| Omission or Removal | `<<`, `<(`, `<`, `>>`, `)>`, or `>` | No | No | |
+| Broken Away | `[` or `]`| No | No | |
+| Perhaps Broken Away | `(` or `)` | No | No | |
+| Unknown Number of Signs | `...` | No | No | |
+| Line Continuation | `→` | No | No | Must be at the end of the line. Will be replaced by a $-line in the future.
 
 See: [ATF Inline Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/inlinetutorial/index.html) and [ATF Quick Reference](http://oracc.museum.upenn.edu/doc/help/editinginatf/quickreference/index.html)
+
+### Shifts
+
+### Word
 
 ## Validation
 
