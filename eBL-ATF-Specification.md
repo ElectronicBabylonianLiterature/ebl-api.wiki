@@ -35,6 +35,29 @@ See: [ATF Inline Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/p
 
 ### Shifts
 
+| Shift        | Language | Normalized |
+| -------------|----------|------------|
+| `%n` | Akkadian | Yes |
+| `%ma` | Akkadian | No |
+| `%mb` | Akkadian | No |
+| `%na` | Akkadian | No |
+| `%nb` | Akkadian | No |
+| `%lb` | Akkadian | No |
+| `%sb` | Akkadian | No |
+| `%a` | Akkadian | No |
+| `%akk` | Akkadian | No |
+| `%eakk` | Akkadian | No |
+| `%oakk` | Akkadian | No |
+| `%ur3akk` | Akkadian | No |
+| `%oa` | Akkadian | No |
+| `%ob` | Akkadian | No |
+| `%sux` | Sumerian | No |
+| `%es` | Emesal | No |
+| `%e` | Emesal | No |
+| `%n` | Akkadian | No |
+
+Any other shifts are considered valid and have language *Unknown*. Akkadian and Unknown are lemmatizable.
+
 ### Word
 
 ## Validation
