@@ -8,6 +8,20 @@ eBL-ATF is based on [Oracc-ATF](http://oracc.museum.upenn.edu/doc/help/editingin
 | Control line | Any line starting with `=:`, `$`, `@`, `&`, or `#`. |
 | Text line    | A line starting with a line number (non-spaces followed by a dot) and space followed by text. |
 
+```ebnf
+ebl-atf = line, { '\n', line };
+
+line = empty-line | control-line | text-line;
+
+empty-line = '';
+
+control-line = '=:' | '$' | '@' | '&' | '#', { ? any UTF-8 character ? };
+
+text-line = line-number, ' ', ? text ? ;
+line-number = not-space, { not-space }, '.';
+not-space = ? any UTF-8 character ? - ' ';
+```
+
 See: [ATF Structure Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/structuretutorial/index.html)
 
 ## Text
@@ -143,11 +157,11 @@ variant-separator = '/';
 flag = { '!' | '?' | '*' | '#' };
 modifier = { '@', 'c' | 'f' | 'g' | 's' | 't' | 'n' | 'z'  | 'k' | 'r' | 'h' | 'v' | ( decimal-digit, { decimal-digit } ) };
 
-omission = open-omission | close-omission
+omission = open-omission | close-omission;
 open-omission = '<<' | '<(' | '<';
 close-omission = '>>' | ')>' | '>';
 
-broken-away = open-broken-away | close-broken-away
+broken-away = open-broken-away | close-broken-away;
 open-broken-away = '[(' | ? Not { ?, '(' | '[';
 close-broken-away = ')]' | ')', ? Not } ? | ')';
 
