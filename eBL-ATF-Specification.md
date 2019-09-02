@@ -3,6 +3,7 @@ eBL-ATF is based on [Oracc-ATF](http://oracc.museum.upenn.edu/doc/help/editingin
 ```ebnf
 ebl-atf = [ line, { '\n', line } ];
 
+word-character = ? A-Za-z ?
 decimal-digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
 ```
 
@@ -41,11 +42,11 @@ Text is a series of tokens separated by a word separator (space). The separator 
 | Document Oriented Gloss | `{(` or `)}` | No | No | |
 | Shift | `%` followed by one or more word characters | No | No | See Shifts below for a list of supported codes. |
 | Erasure | `°` + erased words + `\` +  words written over erasure+ `°` | Special | Special | Must be followed by a separator or end of line. Erasure markers and erased words are not lemmatizable or alignable, but words written over erasure can be. |
-| Word | Readings or graphemes separated by joiner. | Maybe | Maybe | See Word below for full definition. |
+| Word | Readings or graphemes separated by a joiner. | Maybe | Maybe | See Word below for full definition. |
 | Lone Determinative | A word consisting only a determinative part. | No | No | |
 | Omission or Removal | `<<`, `<(`, `<`, `>>`, `)>`, or `>` | No | No | |
 | Broken Away | `[` or `]`| No | No | |
-| Perhaps Broken Away | `(` or `)` | No | No | |
+| Perhaps Broken Away | `(` or `)` | No | No | Should be inside broken away. |
 | Unknown Number of Signs | `...` | No | No | |
 | Line Continuation | `→` | No | No | Must be at the end of the line. Will be replaced by a $-line in the future.
 
@@ -80,7 +81,7 @@ commentary-protocol = '!qt' | '!bs' | '!cm' | '!zz';
 
 document-oriented-gloss = '{(' | ')}';
 
-shift = '%', ? A-Za-z ?, { ? A-Za-z ? };
+shift = '%', word-character, { word-character };
 
 erasure = '°', [ erasure-part ] '\', [ erasure-part ], '°';
 erasure-part = ( divider | word | lone-determinative ), { word-separator, ( divider | word | lone-determinative ) };
@@ -114,7 +115,7 @@ See: [ATF Inline Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/p
 
 ### Shifts
 
-Shifts change the language and normalization of the subsequent words until the end of the line.
+Shifts change the language and normalization of the subsequent words until another shift or the end of the line.
 
 | Shift        | Language | Normalized |
 | -------------|----------|------------|
@@ -141,7 +142,14 @@ Any other shifts are considered valid and have language *Unknown*. Akkadian and 
 
 ### Word
 
-A word can be lemmatizable or alignable depending on the context. A word is considered partial if starts or end ends with `-`, `.`, or `+`. A *lone determinative* is a special case of a partial word.
+A word is considered partial if starts or end ends with `-`, `.`, or `+`. A *lone determinative* is a special case of a partial word. A word is lemmatizable and alignable if:
+- It is not erased.
+- It is not partial.
+- It does not contain variants.
+- It does not contain unclear signs.
+- It does not contain unidentified signs.
+- The language is lemmatizable.
+- The language is not normalized.
 
 ```ebnf
 lone-determinative = [ omission ],
@@ -201,7 +209,7 @@ grapheme = [ '$' ], grapheme-character,
            { [ iniline-broken-away ], grapheme-character },
            modifier,
            flag;
-grapheme-character = ? A-Za-z ? 
+grapheme-character = word-character
                    | 'Ṣ' | 'Š' | 'Ṭ' 
                    | 'ṣ' | 'š' | 'ṭ'
                    | decimal-digit
@@ -219,7 +227,7 @@ sub-index-character = '₀' | '₁' | '₂' | '₃' | '₄' | '₅' | '₆' | '�
 
 ## Validation
 
-The ATF should be parseable using the specification above. In addition, it must pass [pyoracc](https://github.com/oracc/pyoracc)validation and not contain unknown readings. To make the ATF valid according to pyoracc a fake header is added to the input:
+The ATF should be parseable using the specification above. In addition, it must pass [pyoracc](https://github.com/oracc/pyoracc) validation and not contain unknown readings. To make the ATF valid according to pyoracc a fake header is added to the input:
 
 ```
 &XXX = XXX
