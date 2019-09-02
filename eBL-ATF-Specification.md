@@ -35,6 +35,8 @@ See: [ATF Inline Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/p
 
 ### Shifts
 
+Shifts change the language and normalization of the subsequent words until the end of the line.
+
 | Shift        | Language | Normalized |
 | -------------|----------|------------|
 | `%n` | Akkadian | Yes |
