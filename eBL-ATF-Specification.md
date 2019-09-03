@@ -113,7 +113,7 @@ See: [ATF Inline Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/p
 
 ### Shifts
 
-Shifts change the language and normalization of the subsequent words until another shift or the end of the line.
+Shifts change the language and normalization of the subsequent words until another shift or the end of the line. If no shifts are present *Akkadian* is used as the default language.
 
 | Shift        | Language | Normalized |
 | -------------|----------|------------|
