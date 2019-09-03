@@ -54,6 +54,8 @@ Text is a series of tokens separated by a word separator (space). The separator 
 ```ebnf
 text = [ token, { [word-separator], token } ], [ line-continuation ];
 
+line-continuation = '→';
+
 token = tabulation
       | column
       | divider, ( word-separator | eol ) 
