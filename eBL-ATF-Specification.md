@@ -24,7 +24,7 @@ text-line = line-number, ' ', text;
 line-number = not-space, { not-space }, '.';
 not-space = any-character - ' ';
 
-any-character = ? any UTF-8 character ?
+any-character = ? any UTF-8 character ?;
 ```
 
 See: [ATF Structure Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/structuretutorial/index.html)
