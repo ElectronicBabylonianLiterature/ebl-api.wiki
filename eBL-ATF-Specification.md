@@ -99,9 +99,9 @@ open-perhaps-broken-away = ')';
 inline-broken-away = open-inline-broken-away | close-inline-broken-away;
 open-inline-broken-away = '[('
                         | '['
-                        | ? Not { ?, '(', ? not . ?;
+                        | ? not { ?, '(', ? not . ?;
 close-inline-broken-away = ? not . ?, ')]' 
-                         | ')', ? Not } ?
+                         | ')', ? not } ?
                          | ')';
 
 unknown-number-of-signs = '...';
