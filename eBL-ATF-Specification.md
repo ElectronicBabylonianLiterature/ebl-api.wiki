@@ -3,8 +3,8 @@ eBL-ATF is based on [Oracc-ATF](http://oracc.museum.upenn.edu/doc/help/editingin
 ```ebnf
 ebl-atf = [ line, { '\n', line } ];
 
-word-character = ? A-Za-z ?
-decimal-digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
+word-character = ? A-Za-z ?;
+decimal-digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
 ```
 
 ## Lines
