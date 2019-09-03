@@ -22,7 +22,7 @@ empty-line = '';
 control-line = '=:' | '$' | '@' | '&' | '#', { any-character };
 
 text-line = line-number, ' ', text;
-line-number = not-space, { not-space }, '.';
+line-number = { not-space }-, '.';
 not-space = any-character - ' ';
 
 any-character = ? any UTF-8 character ?;
@@ -242,3 +242,18 @@ The ATF should be parseable using the specification above. In addition, it must 
 The only purpose of the header is to make the pyoracc accept the ATF and it is not saved to the database. To check the readings the ATF is stripped from all other characters except readings and graphemes. Each reading must match a value in the sign list.
 
 Sometimes when the validation or parsing logic is updated existing transliterations can become invalid. It should still be possible to load these transliterations but saving them results in an error until the syntax has been corrected.
+
+## Labels
+
+```ebnf
+
+line-number-label = { not-space }-;
+
+column-label = roman-numeral, { status };
+roman-numeral = { 'i' | 'v' | 'x' | 'l' | 'c' | 'd' | 'm' }-; (* Must be a valid numeral. *)
+
+surface-label = ( 'o' | 'r' | 'b.e.' | 'e.' | 'l.e.' | 'r.e.' | 't.e.' ), { status };
+
+status = "'" | '?' | '!' | '*';
+```
+See: [Labels](http://oracc.museum.upenn.edu/doc/help/editinginatf/labels/index.html) and See: [ATF Structure Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/structuretutorial/index.html)
