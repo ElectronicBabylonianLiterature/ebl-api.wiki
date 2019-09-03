@@ -196,7 +196,7 @@ value-with-sign = value, [ '!' ], '(', compound-grapheme, ')';
 value = value-character, { [ iniline-broken-away ], value-character }, [ sub-index ], modifier, flag;
 value-character = 'a' | 'ā' | 'â' | 'b' | 'd' | 'e' | 'ē' | 'ê' | 'g' | 'h' | 'i'
                 | 'ī' | 'î' | 'y' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r' | 's'
-                | 'ṣ' | 'š' | 't' | 'ṭ' | 'u' | 'ū' | 'û' | 'w' | 'z' | 'ḫ' 
+                | 'ṣ' | 'š' | 't' | 'ṭ' | 'u' | 'ū' | 'û' | 'w' | 'z' | 'ḫ' | 'ʾ'
                 | decimal-digit;
 sub-index = { sub-index-character }-;
 
