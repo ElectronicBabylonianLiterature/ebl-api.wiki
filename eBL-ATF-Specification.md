@@ -179,11 +179,11 @@ determinative = [ omission ],
 open-determinative = '{+' | '{';
 close-determinative = '}';
 
-part-joiner = [ open-iniline-broken-away ],
-              [ open-omission ],
-              { joiner },
+part-joiner = [ close-iniline-broken-away ],
               [ close-omission ],
-              [ close-iniline-broken-away ];
+              { joiner },
+              [ open-omission ],
+              [ open-iniline-broken-away ];
 
 joiner = linguistic-gloss | '-' | '+' | '.';
 linguistic-gloss = '{{' | '}}';
