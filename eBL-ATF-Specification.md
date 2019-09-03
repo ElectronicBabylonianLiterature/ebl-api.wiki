@@ -62,7 +62,7 @@ token = tabulation
       | shift
       | erasure, ( word-separator | eol ) 
       | word
-      | ( [ unknown-number-of-signs | close-broken-away | close-perhaps-broken-away ], lone-determinative ), 
+      | ( [ unknown-number-of-signs | close-broken-away | close-perhaps-broken-away ], lone-determinative, [ unknown-number-of-signs | open-broken-away | open-perhaps-broken-away ] ), 
       | omission
       | broken-away
       | perhaps-broken-away
