@@ -5,7 +5,7 @@ ebl-atf = [ line, { '\n', line } ];
 
 word-character = ? A-Za-z ?;
 decimal-digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
-eol = ? end of line ?:
+eol = ? end of line ?;
 ```
 
 ## Lines
