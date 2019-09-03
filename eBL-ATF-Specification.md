@@ -5,6 +5,7 @@ ebl-atf = [ line, { '\n', line } ];
 
 word-character = ? A-Za-z ?;
 decimal-digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+eol = ? end of line ?:
 ```
 
 ## Lines
@@ -51,15 +52,15 @@ Text is a series of tokens separated by a word separator (space). The separator 
 | Line Continuation | `→` | No | No | Must be at the end of the line. Will be replaced by a $-line in the future.
 
 ```ebnf
-text = [ token, { word-separator, token } ], [ line-continuation ];
+text = [ token, { [word-separator], token } ], [ line-continuation ];
 
 token = tabulation
       | column
-      | divider
+      | divider, ( word-separator | eol ) 
       | commentary-protocol
       | document-oriented-gloss
       | shift
-      | erasure
+      | erasure, ( word-separator | eol ) 
       | word
       | ( [ unknown-number-of-signs | close-broken-away | close-perhaps-broken-away ], lone-determinative ), 
       | omission
@@ -71,17 +72,14 @@ tabulation = '($___$)';
 
 column = '&', { decimal-digit };
 
-divider = [ iniline-broken-away ],
-          ( '|' | ":'" | ':"' | ':.' | '::' | ':?' | ':' | ';' | '/' ),
-          modifier,
-          flag,
-          [ iniline-broken-away ];
+divider = [ iniline-broken-away ], divider-symbol, modifier, flag, [ iniline-broken-away ];
+divider-symbol = '|' | ":'" | ':"' | ':.' | '::' | ':?' | ':' | ';' | '/'
 
 commentary-protocol = '!qt' | '!bs' | '!cm' | '!zz';
 
 document-oriented-gloss = '{(' | ')}';
 
-shift = '%', word-character, { word-character };
+shift = '%', { word-character }-;
 
 erasure = '°', [ erasure-part ] '\', [ erasure-part ], '°';
 erasure-part = ( divider | word | lone-determinative ), { word-separator, ( divider | word | lone-determinative ) };
@@ -160,11 +158,11 @@ lone-determinative = [ omission ],
                      close-determinative,
                      [ omission ];
 
-word = [ joiner, { joiner }, open-iniline-broken-away ],
+word = [ { joiner }-, open-iniline-broken-away ],
        [ open-omission ],
        ( inline-erasure, { part-joiner, inline-erasure | parts } | parts )
        [ close-omission ],
-       [ close-inline-broken-away, joiner, { joiner } ];
+       [ close-inline-broken-away, { joiner }- ];
  
 inline-erasure = '°', [ parts ], '\', [ parts ], '°';
 
@@ -196,8 +194,11 @@ variant-part = unknown | value-with-sign | value | compound-grapheme | grapheme 
 value-with-sign = value, [ '!' ], '(', compound-grapheme, ')';
 
 value = value-character, { [ iniline-broken-away ], value-character }, [ sub-index ], modifier, flag;
-value-character = 'a' | 'ā' | 'â' | 'b' | 'd' | 'e' | 'ē' | 'ê' | 'g' | 'h' | 'i' | 'ī' | 'î' | 'y' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r' | 's' | 'ṣ' | 'š' | 't' | 'ṭ' | 'u' | 'ū' | 'û' | 'w' | 'z' | 'ḫ' | decimal-digit;
-sub-index = sub-index-character, { sub-index-character };
+value-character = 'a' | 'ā' | 'â' | 'b' | 'd' | 'e' | 'ē' | 'ê' | 'g' | 'h' | 'i'
+                | 'ī' | 'î' | 'y' | 'k' | 'l' | 'm' | 'n' | 'p' | 'q' | 'r' | 's'
+                | 'ṣ' | 'š' | 't' | 'ṭ' | 'u' | 'ū' | 'û' | 'w' | 'z' | 'ḫ' 
+                | decimal-digit;
+sub-index = { sub-index-character }-;
 
 compound-grapheme = [ '|' ],
                     compound-part, { { compound-operator }, compound-part },
@@ -215,12 +216,12 @@ grapheme-character = word-character
                    | decimal-digit
                    | sub-index-character - 'ₓ';
 
-unknown = 'X' | 'x', flag;
+unknown = ('X' | 'x'), flag;
 
 variant-separator = '/';
 
 flag = { '!' | '?' | '*' | '#' };
-modifier = { '@', 'c' | 'f' | 'g' | 's' | 't' | 'n' | 'z'  | 'k' | 'r' | 'h' | 'v' | ( decimal-digit, { decimal-digit } ) };
+modifier = { '@', ( 'c' | 'f' | 'g' | 's' | 't' | 'n' | 'z'  | 'k' | 'r' | 'h' | 'v' | { decimal-digit }- ) };
 
 sub-index-character = '₀' | '₁' | '₂' | '₃' | '₄' | '₅' | '₆' | '₇' | '₈' | '₉' | 'ₓ';
 ```
