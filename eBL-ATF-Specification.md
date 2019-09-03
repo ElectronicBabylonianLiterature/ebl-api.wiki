@@ -102,7 +102,7 @@ open-inline-broken-away = '[('
                         | ? not { ?, '(', ? not . ?;
 close-inline-broken-away = ? not . ?, ')]' 
                          | ')', ? not } ?
-                         | ')';
+                         | ']';
 
 unknown-number-of-signs = '...';
 
