@@ -167,14 +167,14 @@ word = [ { joiner }-, open-iniline-broken-away ],
 inline-erasure = '°', [ parts ], '\', [ parts ], '°';
 
 parts = variant,  { part-joiner, ( determinative | variant ) }
-      | determinative, part-joiner, ( determinative | variant ), { part-joiner,  ( determinative | variant )};
+      | determinative, { part-joiner,  ( determinative | variant )}-;
 
 determinative = [ omission ],
                 open-determinative,
                 [ open-broken-away ],
                 variant,  { part-joiner, variant },
                 [ close-broken-away ],
-                close-determinative-close
+                close-determinative
                 [ omission ];
 open-determinative = '{+' | '{';
 close-determinative = '}';
