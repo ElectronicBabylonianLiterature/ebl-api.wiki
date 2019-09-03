@@ -256,4 +256,4 @@ surface-label = ( 'o' | 'r' | 'b.e.' | 'e.' | 'l.e.' | 'r.e.' | 't.e.' ), { stat
 
 status = "'" | '?' | '!' | '*';
 ```
-See: [Labels](http://oracc.museum.upenn.edu/doc/help/editinginatf/labels/index.html) and See: [ATF Structure Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/structuretutorial/index.html)
+See: [Labels](http://oracc.museum.upenn.edu/doc/help/editinginatf/labels/index.html) and [ATF Structure Tutorial](http://oracc.museum.upenn.edu/doc/help/editinginatf/primer/structuretutorial/index.html)
